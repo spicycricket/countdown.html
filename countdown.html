@@ -1,0 +1,79 @@
+<!-- Countdown Widget -->
+<div class="countdown" data-title="Storyboard Lock" data-deadline="2025-11-15T17:00:00-08:00"></div>
+
+<style>
+  .countdown {
+    display: grid; gap: 6px; padding: 12px 14px; border: 1px solid #e1e4e8;
+    border-radius: 10px; max-width: 480px; font-family: Inter, Arial, sans-serif;
+  }
+  .countdown__title { font-weight: 600; font-size: 16px; }
+  .countdown__row { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .countdown__pill {
+    padding: 8px 10px; border: 1px solid #e1e4e8; border-radius: 8px; min-width: 70px; text-align: center;
+  }
+  .countdown__num { font-size: 18px; font-weight: 700; display: block; }
+  .countdown__label { font-size: 11px; opacity: 0.75; }
+  .countdown__due { font-size: 12px; opacity: 0.8; }
+  .countdown--done { background: #f5fff6; border-color: #c7e7cf; }
+</style>
+
+<script>
+(function () {
+  function createCountdown(el) {
+    const title = el.getAttribute('data-title') || 'Deadline';
+    const deadline = new Date(el.getAttribute('data-deadline'));
+    const titleEl = document.createElement('div');
+    titleEl.className = 'countdown__title';
+    titleEl.textContent = title;
+
+    const row = document.createElement('div');
+    row.className = 'countdown__row';
+
+    const parts = ['Days','Hours','Minutes','Seconds'].map(lbl => {
+      const pill = document.createElement('div');
+      pill.className = 'countdown__pill';
+      pill.innerHTML = '<span class="countdown__num">--</span><span class="countdown__label">'+lbl+'</span>';
+      row.appendChild(pill);
+      return pill.querySelector('.countdown__num');
+    });
+
+    const due = document.createElement('div');
+    due.className = 'countdown__due';
+    due.textContent = 'Due: ' + deadline.toLocaleString();
+
+    el.innerHTML = '';
+    el.appendChild(titleEl);
+    el.appendChild(row);
+    el.appendChild(due);
+
+    function tick() {
+      const now = new Date();
+      let diff = Math.max(0, deadline - now);
+      if (diff <= 0) {
+        el.classList.add('countdown--done');
+        parts[0].textContent = 0;
+        parts[1].textContent = 0;
+        parts[2].textContent = 0;
+        parts[3].textContent = 0;
+        return;
+      }
+      const s = Math.floor(diff / 1000);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+
+      parts[0].textContent = d;
+      parts[1].textContent = String(h).padStart(2,'0');
+      parts[2].textContent = String(m).padStart(2,'0');
+      parts[3].textContent = String(sec).padStart(2,'0');
+
+      requestAnimationFrame(() => setTimeout(tick, 250));
+    }
+    tick();
+  }
+
+  // Support multiple countdowns per page:
+  document.querySelectorAll('.countdown[data-deadline]').forEach(createCountdown);
+})();
+</script>
